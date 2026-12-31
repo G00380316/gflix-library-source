@@ -11,9 +11,63 @@ shipped it.
 The source files themselves are attached to each release, with their SHA-256
 checksums in `SHA256SUMS`.
 
+## Release `aetherengine-7.87.0-ffmpegbuild-4.4.0`
+
+Gflix builds that use AetherEngine 7.87.0. AetherEngine ships as
+`AetherEngineDynamic.framework`, made by the `AetherEngineDynamic-gflix`
+package. Every archive is the upstream source at the tag or commit named,
+unchanged, except where it says otherwise.
+
+| Archive | What it is | Licence | Upstream |
+| --- | --- | --- | --- |
+| `AetherEngine-7.87.0.tar.xz` | AetherEngine and AetherEngineSMB, tag `7.87.0` (commit `5e6a6ca964baa62ad8131952d6800f842d9d5b8d`), with the line-art scaler's kernels from Anime4K compiled in, a loudness filter derived as libebur128 derives it, film grain ported from dav1d, and an EWA Lanczos scaler written from libplacebo's published method (credited in its source; no libplacebo code). Of its six optional traits, Gflix turns on `TrueHDObjectAudio`, which links LibTrueHD, and `DTSXObjectAudio`; the other four are off | LGPL-3.0 with an App Store exception; Anime4K's kernels and libebur128's filter MIT; dav1d's film grain BSD-2-Clause | https://github.com/superuser404notfound/AetherEngine |
+| `AetherEngineDynamic-gflix.tar.xz` | Gflix's package that builds AetherEngine and AetherEngineSMB into `AetherEngineDynamic.framework` and re-exports both, now with those two traits | as AetherEngine | (Gflix) |
+| `LibTrueHD-3.3.0-source.tar.xz` | LibTrueHD tag `3.3.0` (commit `311cbeca7fb72cf53abc94721adcdf58ccca3c75`) without its prebuilt library: the C interface and the `build.sh` that builds `TrueHD.xcframework`, linked into `AetherEngineDynamic.framework` | MIT; the crates it compiles in are in its `NOTICE` | https://github.com/superuser404notfound/LibTrueHD |
+| `truehdd-33bae165.tar.xz` | The `truehd` crate LibTrueHD compiles in, at the commit its `Cargo.toml` names (`33bae1657ceb25b5fe0347f42c544c3414e2760e`) | Apache-2.0 | https://github.com/superuser404notfound/truehdd |
+| `FFmpegBuild-4.4.0-source.tar.xz` | FFmpegBuild tag `4.4.0` (commit `a3f67010553d`) without its prebuilt frameworks: the `build.sh` (SHA-256 `926ce81c…805b`, as the frameworks' `BUILD-INFO.txt` records) and `patches/` that compiled every library | LGPL-2.1 | https://github.com/superuser404notfound/FFmpegBuild |
+| `ffmpeg-n9.1.tar.xz` | FFmpeg, tag `n9.1` (commit `74e4393595cf2b5857f0da925c4e0dd74ea306e5`) | LGPL-2.1-or-later (configured without `--enable-gpl` or `--enable-version3`) | https://github.com/FFmpeg/FFmpeg |
+| `dav1d-1.5.5.tar.xz` | dav1d, tag `1.5.5` (commit `6c7bee685677fd997a431302be4fea8ea4017606`) | BSD-2-Clause | https://code.videolan.org/videolan/dav1d |
+| `zimg-release-3.0.6.tar.xz` | zimg, tag `release-3.0.6` (commit `f819b14e8f39d1282400b0d9543e8ef73c1b2bbd`), with its test submodule | WTFPL | https://github.com/sekrit-twc/zimg |
+| `zvbi-0.2.46.tar.xz` | libzvbi, tag `v0.2.46` (commit `34bb6f660c5c1bacd4a66cc7b22311e4ca3c1ab5`), with the fix for CVE-2026-110654 | LGPL-2.0-or-later, `ure.c` MIT | https://github.com/zapping-vbi/zvbi |
+
+The FFmpeg, dav1d, zimg and libzvbi archives are the same files as in the
+release `aetherengine-7.83.1-ffmpegbuild-4.1.4` below, with the same checksums.
+
+### The changes to FFmpeg and libzvbi
+
+FFmpegBuild 4.4.0's `build.sh` fetches FFmpeg `n9.1` and applies these
+changes to it, in this order, each a function in `build.sh` and, where it
+names one, the patch of that name in `patches/`:
+`patch_ffmpeg_yadif_videotoolbox`, `patch_ffmpeg_pgssub`,
+`patch_ffmpeg_no_gles`, `patch_ffmpeg_matroska_tts`,
+`patch_ffmpeg_mpegts_mpeg1_probe`, `patch_ffmpeg_eac3_dec3`,
+`patch_ffmpeg_movenc_fragment_end`, `patch_ffmpeg_dca_x_heights`,
+`patch_ffmpeg_av1_delayed_rap`, `patch_ffmpeg_matroska_skip_attachments`,
+`patch_ffmpeg_matroska_byte_seek_done`, `patch_ffmpeg_mpegts_dovi_descriptor`,
+`patch_ffmpeg_mov_lazy_frag_index`, `patch_ffmpeg_bwdif_videotoolbox`,
+`patch_ffmpeg_bwdif_videotoolbox_speed`,
+`patch_ffmpeg_bwdif_videotoolbox_luma_pairs`,
+`patch_ffmpeg_bwdecomb_videotoolbox`, `patch_ffmpeg_vc1_frame_threads`,
+`patch_ffmpeg_ivtc_videotoolbox`, `patch_ffmpeg_ivtc_videotoolbox_speed`,
+`patch_ffmpeg_ivtc_videotoolbox_speed2`, `patch_ffmpeg_mlp_parser_resync`,
+`patch_ffmpeg_mpegts_section_streams`,
+`patch_ffmpeg_bwdif_videotoolbox_strict_still`,
+`patch_ffmpeg_vc1_aarch64_overflow`, `patch_ffmpeg_vc1_loop_filter`,
+`patch_ffmpeg_ac3dsp_aarch64_lgpl` and `patch_ffmpeg_crc_aarch64_lgpl`; then
+`patch_zvbi`, as in every release below. The last two of FFmpeg's are the
+licence headers the release below describes. The configure line (`build_one`)
+is also recorded, slice by slice, in FFmpegBuild's `BUILD-INFO.txt`. dav1d and
+zimg are built unchanged.
+
+Building a replacement is as for the release
+`aetherengine-7.44.0-ffmpegbuild-3.9.0` below, with 4.4.0's `build.sh` in place
+of 3.9.0's; then rebuild `AetherEngineDynamic.framework` against the result as
+`RELINKING-AetherEngine.md` describes. To rebuild LibTrueHD too, run its
+`build.sh`, which needs Xcode and Rust.
+
 ## Release `aetherengine-7.83.1-ffmpegbuild-4.1.4`
 
-Gflix builds from 17 December 2026. AetherEngine ships as
+Gflix builds from 17 December 2026 that use AetherEngine 7.83.1. AetherEngine ships as
 `AetherEngineDynamic.framework`, made by the `AetherEngineDynamic-gflix`
 package. Every archive is the upstream source at the tag named, unchanged,
 except where it says otherwise.

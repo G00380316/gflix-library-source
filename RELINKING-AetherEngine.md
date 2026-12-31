@@ -10,8 +10,8 @@ build of your own, made from a modified AetherEngine, and run Gflix with it.
 The licence text, AetherEngine's version and a link to its source are in the
 app under **Settings › About › Open Source**. That link is the exact source Gflix
 ships, kept for at least three years after the last Gflix build that shipped
-it: https://github.com/G00380316/gflix-library-source/releases/tag/aetherengine-7.83.1-ffmpegbuild-4.1.4,
-with AetherEngine 7.83.1, this package and the FFmpeg build beside it.
+it: https://github.com/G00380316/gflix-library-source/releases/tag/aetherengine-7.87.0-ffmpegbuild-4.4.0,
+with AetherEngine 7.87.0, this package, LibTrueHD and the FFmpeg build beside it.
 
 ## What the framework is
 
@@ -25,6 +25,10 @@ The package is the whole interface between Gflix and AetherEngine:
 @_exported import AetherEngine
 @_exported import AetherEngineSMB
 ```
+
+The package turns on two of AetherEngine's optional traits, `TrueHDObjectAudio`
+and `DTSXObjectAudio`. The first links LibTrueHD, which Swift Package Manager
+fetches with AetherEngine and builds into the framework.
 
 AetherEngine's FFmpeg libraries already ship as frameworks of their own
 (`AetherLibavcodec.framework` and the others, from FFmpegBuild), and are
@@ -40,7 +44,8 @@ replaced the same way.
    so Gflix has those layouts and defaults compiled into it.
 2. Make a package like the one above, a dynamic library product named
    `AetherEngineDynamic` with a target that depends on your AetherEngine (for
-   example `.package(path: "../AetherEngine")`) and re-exports it.
+   example `.package(path: "../AetherEngine")`), with the same traits, and
+   re-exports it.
 3. Build it for the platform of the Gflix you have, with the Xcode version
    Gflix was built with (Swift modules are tied to their compiler), for
    example:
